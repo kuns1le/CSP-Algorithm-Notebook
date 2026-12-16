@@ -141,6 +141,80 @@ pq.pop();
 
 堆**不是排好序的数组**；仅保证堆顶是最小值。旧的距离记录不会自动删除，Dijkstra 通过 `if(d!=dist[u]) continue;` 跳过过期记录。
 
+## 字符串操作速查
+
+以下片段独立使用，按 C++17 编写。字符串下标从 0 开始。
+
+### 整行读入与按空白分词
+
+cin >> word 读一个词。若上一行余下内容应丢弃，先执行注释中的 ignore。直接读整行时跳过它。
+
+~~~cpp
+// cin.ignore(numeric_limits<streamsize>::max(), '\n');
+string line, word;
+getline(cin, line);
+istringstream in(line);
+vector<string> words;
+while (in >> word) words.push_back(word);
+~~~
+
+getline 保留行内空格，分词时连续空白会被合并。空行得到 0 个词。
+
+### 查找与截取
+
+下标从 0 开始。substr(pos, len) 的第二个参数是长度，截取 [l,r) 写 s.substr(l,r-l)。
+
+~~~cpp
+string s = "abc=42", key, value;
+auto pos = s.find('=');
+if (pos != string::npos) {
+    key = s.substr(0, pos);    // "abc"
+    value = s.substr(pos+1);   // "42"
+}
+~~~
+
+开头命中时 pos 为 0，不能用 if(pos)。起点等于 size() 时得到空串，超过 size() 会抛异常。
+
+### 原地修改与反转
+
+下面各行依次执行。访问 s[0] 或 s.back() 前先确认字符串非空。
+
+~~~cpp
+string t = "abcdef";
+t.erase(2, 2);                 // abef
+t += "gh";                     // abefgh
+reverse(t.begin(), t.end());   // hgfeba
+if (!t.empty()) t.pop_back();  // hgfeb
+~~~
+
+反转用时 O(n)。反复删除首字符会搬移后面的内容，最坏总耗时 O(n²)。
+
+### 字符、整数与字符串互转
+
+单个数字字符用减法，多位整数用 stoi 或 stoll。以下假设输入合法且数值在目标类型范围内。
+
+~~~cpp
+int d = '7' - '0';             // 7
+char ch = char('0' + d);       // 仅限 0 到 9
+int x = stoi("0042");          // 42
+long long y = stoll("3000000000");
+string num = to_string(x);     // "42"
+~~~
+
+编号若要保留前导零，直接存字符串。stoi("12a") 会读出 12，完整校验需检查已解析长度。
+
+### 小写字母计数
+
+仅适用于全为 a 到 z 的英文小写串。每个字母对应一个固定下标。
+
+~~~cpp
+string s = "abacaba";
+vector<int> cnt(26, 0);
+for (char c : s) ++cnt[c - 'a'];  // a:4, b:2, c:1
+~~~
+
+扫描一次，每个字符只计入一个位置。时间 O(n)，额外空间 O(1)。
+
 ## 字符串与 ASCII：按位置加减
 
 适配：加密规则仅改变每个位置的字符，不改变顺序，例如加密字符=原字符+(从1开始的位置)。解密时原始位置和当前下标一一对应，直接减 i+1 即可。
