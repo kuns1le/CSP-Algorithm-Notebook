@@ -30,6 +30,22 @@ sort(items.begin(), items.end(), [](const auto& x, const auto& y) {
 
 比较器必须满足严格弱序，不能写成 <=。需要保留相等元素原顺序时使用 stable_sort。
 
+### 多条件排序　只移动学号
+
+学号为 1 到 n。总分 sum 降序，同分按语文 chinese 降序，再按学号升序。各项成绩始终用原学号查询。
+
+~~~cpp
+vector<int> id(n);
+iota(id.begin(), id.end(), 1);  // <numeric>
+sort(id.begin(), id.end(), [&](int a, int b) {
+    if (sum[a] != sum[b]) return sum[a] > sum[b];
+    if (chinese[a] != chinese[b]) return chinese[a] > chinese[b];
+    return a < b;
+});
+~~~
+
+第 r 名的学号为 id[r-1]，总分为 sum[id[r-1]]。排序用时 O(n log n)，学号数组占 O(n)。
+
 ## 全排列：next_permutation
 
 适用：需要按**字典序**枚举所有排列，且 `n!` 的规模允许。
@@ -214,6 +230,15 @@ for (char c : s) ++cnt[c - 'a'];  // a:4, b:2, c:1
 ~~~
 
 扫描一次，每个字符只计入一个位置。时间 O(n)，额外空间 O(1)。
+
+若还要统计每种出现次数对应多少个字母，沿用上面的 cnt，按频次再统计一次。
+
+~~~cpp
+vector<int> tot(s.size() + 1, 0);
+for (int k : cnt) ++tot[k];
+~~~
+
+例如 aabbc 中 tot[1]=1、tot[2]=2。tot[0] 统计未出现的字母。只用 cnt 时额外空间 O(1)，加上 tot 后为 O(n)。
 
 ## 字符串与 ASCII：按位置加减
 
